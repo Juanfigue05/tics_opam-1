@@ -1,0 +1,22 @@
+{
+  "name": "tics-aeropuerto",
+  "version": "2.0.0",
+  "description": "Sistema de Gestión de Inventario TI - OPAM",
+  "main": "1_backend/server.js",
+  "scripts": {
+    "start": "node 1_backend/server.js",
+    "dev": "nodemon 1_backend/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.6.5",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

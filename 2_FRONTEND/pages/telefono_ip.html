@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teléfonos IP — TICS Aeropuerto</title>
+    <link rel="stylesheet" href="../assets/css/airport-theme.css">
+</head>
+<body>
+<div class="airport-layout">
+    <div id="sidebar-placeholder"></div>
+    <div id="navbar-placeholder"></div>
+    <main class="app-main">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--clr-primary)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.6 19.79 19.79 0 0 1 1.61 5.06 2 2 0 0 1 3.58 3h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.73 2.81a2 2 0 0 1-.45 2.11L7.91 10.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.91.36 1.85.6 2.81.73A2 2 0 0 1 22 16.92z"/></svg>
+                    Teléfonos IP
+                </h1>
+                <p class="page-subtitle" id="subtitleCount">Cargando inventario...</p>
+            </div>
+            <div class="flex gap-3 items-center flex-wrap">
+                <div class="search-bar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="search" id="searchInput" placeholder="Buscar teléfono IP...">
+                </div>
+                <select id="filterEstado" style="width:auto;padding:.55rem .9rem;">
+                    <option value="">Todos los estados</option>
+                    <option value="ACTIVO">Activo</option>
+                    <option value="MANTENIMIENTO">Mantenimiento</option>
+                    <option value="BODEGA">Bodega</option>
+                    <option value="BAJA">Baja</option>
+                </select>
+                <button class="btn btn-primary" onclick="openModal('create')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Nuevo Teléfono IP
+                </button>
+            </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+            <div class="table-wrapper" style="border:none;border-radius:0;">
+                <table class="table">
+                    <thead><tr>
+                        <th>Marca / Modelo</th><th>Serial</th>
+                        <th>IP / Extensión</th><th>MAC</th>
+                        <th>Protocolo</th><th>Líneas</th>
+                        <th>Asignado a</th><th>Estado</th><th>Activo</th>
+                        <th style="text-align:center;">Acciones</th>
+                    </tr></thead>
+                    <tbody id="tableBody"><tr class="loading-row"><td colspan="10"><div class="loader"></div></td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <div id="footer-placeholder"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal" style="max-width:680px;">
+        <div class="modal-header">
+            <span class="modal-title" id="modalTitle">Nuevo Teléfono IP</span>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="itemForm">
+                <div class="form-grid-3">
+                    <div class="form-group"><label>Marca</label><input type="text" id="marca" placeholder="Cisco, Yealink..."></div>
+                    <div class="form-group"><label>Modelo</label><input type="text" id="modelo" placeholder="IP Phone 7960..."></div>
+                    <div class="form-group"><label>Serial</label><input type="text" id="serial_telefono" placeholder="Serial" style="font-family:var(--font-mono)"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group"><label>MAC Address</label><input type="text" id="mac_address" placeholder="XX:XX:XX:XX:XX:XX" style="font-family:var(--font-mono)"></div>
+                    <div class="form-group"><label>IP Teléfono</label><input type="text" id="ip_telefono" placeholder="192.168.1.x" style="font-family:var(--font-mono)"></div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="form-group"><label>Extensión</label><input type="text" id="extension" placeholder="101" style="font-family:var(--font-mono)"></div>
+                    <div class="form-group"><label>Protocolo</label>
+                        <select id="protocolo"><option value="SIP">SIP</option><option value="SCCP">SCCP</option><option value="H323">H.323</option><option value="MGCP">MGCP</option></select>
+                    </div>
+                    <div class="form-group"><label>Firmware</label><input type="text" id="firmware_version" placeholder="Versión firmware"></div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="form-group"><label>Cantidad Líneas</label><input type="number" id="cantidad_lineas" placeholder="1" min="1"></div>
+                    <div class="form-group"><label>Tamaño Pantalla (pulg.)</label><input type="text" id="tamano_pantalla" placeholder="4.3"></div>
+                    <div style="display:flex;flex-direction:column;gap:.5rem;padding-top:1.4rem;">
+                        <label style="display:flex;align-items:center;gap:.5rem;font-size:.83rem;cursor:pointer;text-transform:none;font-weight:400;">
+                            <input type="checkbox" id="poe" checked> PoE (Power over Ethernet)
+                        </label>
+                        <label style="display:flex;align-items:center;gap:.5rem;font-size:.83rem;cursor:pointer;text-transform:none;font-weight:400;">
+                            <input type="checkbox" id="tiene_pantalla"> Tiene Pantalla
+                        </label>
+                    </div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="form-group"><label>Estado del Equipo</label>
+                        <select id="estado"><option value="NUEVO">Nuevo</option><option value="BUENO" selected>Bueno</option><option value="FUNCIONAL">Funcional</option><option value="MALO">Malo</option></select>
+                    </div>
+                    <div class="form-group"><label>Fecha Adquisición</label><input type="date" id="fecha_adquisicion"></div>
+                    <div class="form-group"><label>Último Mantenimiento</label><input type="date" id="ultimo_mantenimiento"></div>
+                </div>
+                <div class="form-group"><label>Actividad</label>
+                    <select id="activo"><option value="ACTIVO" selected>Activo</option><option value="MANTENIMIENTO">Mantenimiento</option><option value="BODEGA">Bodega</option><option value="BAJA">Baja</option></select>
+                </div>
+                <div class="divider"></div>
+                <div class="form-group"><label>Persona Asignada</label><select id="id_persona"><option value="">— Sin asignar —</option></select></div>
+                <div class="form-group"><label>Ubicación</label><select id="id_ubicacion"><option value="">— Seleccionar —</option></select></div>
+                <div class="form-group"><label>Notas</label><textarea id="notas" placeholder="Observaciones..."></textarea></div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" id="saveBtn" onclick="saveItem()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Guardar
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/components.js"></script>
+<script>
+let allData=[], currentId=null;
+const TEXT_FIELDS=['marca','modelo','serial_telefono','mac_address','ip_telefono','extension','protocolo','firmware_version','cantidad_lineas','tamano_pantalla','estado','activo','id_persona','id_ubicacion','fecha_adquisicion','ultimo_mantenimiento','notas'];
+const BOOL_FIELDS=['poe','tiene_pantalla'];
+
+async function loadData(){
+    const tbody=document.getElementById('tableBody');
+    tbody.innerHTML=`<tr class="loading-row"><td colspan="10"><div class="loader"></div></td></tr>`;
+    try{
+        const res=await API.getTelefonosIP();
+        allData=res.data||[];
+        renderTable(allData);
+        document.getElementById('subtitleCount').textContent=`${allData.length} teléfono${allData.length!==1?'s':''} IP registrado${allData.length!==1?'s':''}`;
+    }catch(e){tbody.innerHTML=`<tr><td colspan="10" class="text-muted" style="text-align:center;padding:2rem;">Error al cargar datos</td></tr>`;}
+}
+
+function getBadge(v){if(!v)return'<span class="badge badge-storage">—</span>';return`<span class="badge badge-${v.toLowerCase().replace(/\s/g,'')}">${v}</span>`;}
+
+function renderTable(data){
+    const tbody=document.getElementById('tableBody');
+    if(!data.length){tbody.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="empty-state-icon">📞</div><div class="empty-state-title">Sin teléfonos IP registrados</div></div></td></tr>`;return;}
+    tbody.innerHTML=data.map(d=>`<tr class="animate-fade">
+        <td><div style="font-weight:500;">${d.marca||'—'}</div><div class="text-faint" style="font-size:.75rem;">${d.modelo||''}</div></td>
+        <td><span class="font-mono">${d.serial_telefono||'—'}</span></td>
+        <td>
+            <div class="font-mono">${d.ip_telefono||'—'}</div>
+            ${d.extension?`<div class="text-faint" style="font-size:.74rem;">Ext: ${d.extension}</div>`:''}
+        </td>
+        <td><span class="font-mono" style="font-size:.74rem;">${d.mac_address||'—'}</span></td>
+        <td>${d.protocolo||'SIP'} ${d.poe?'<span class="badge badge-info" style="font-size:.65rem;">PoE</span>':''}</td>
+        <td style="text-align:center;">${d.cantidad_lineas||1}</td>
+        <td>${d.nombre_usuario||'<span class="text-faint">Sin asignar</span>'}</td>
+        <td>${getBadge(d.estado)}</td><td>${getBadge(d.activo)}</td>
+        <td style="text-align:center;"><div class="flex gap-2" style="justify-content:center;">
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="openQRModal('telefono_ip',${d.id_telefono_ip},${d.nombre_telefono||d.marca||'Equipo'})" title="Ver QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="2" height="2"/><rect x="18" y="14" width="2" height="2"/><rect x="14" y="18" width="2" height="2"/><rect x="18" y="18" width="2" height="2"/></svg></button>
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="editItem(${d.id_telefono_ip})" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn btn-danger btn-sm btn-icon" onclick="deleteItem(${d.id_telefono_ip})" title="Baja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+        </div></td>
+    </tr>`).join('');
+}
+
+function applyFilters(){const s=document.getElementById('searchInput').value.toLowerCase(),e=document.getElementById('filterEstado').value;renderTable(allData.filter(d=>(!s||[d.marca,d.modelo,d.serial_telefono,d.ip_telefono,d.extension,d.nombre_usuario].some(v=>(v||'').toLowerCase().includes(s)))&&(!e||d.activo===e)));}
+document.getElementById('searchInput').addEventListener('input',applyFilters);
+document.getElementById('filterEstado').addEventListener('change',applyFilters);
+
+async function openModal(mode,id=null){
+    currentId=id;
+    document.getElementById('modalTitle').textContent=mode==='create'?'Nuevo Teléfono IP':'Editar Teléfono IP';
+    document.getElementById('itemForm').reset();
+    document.getElementById('poe').checked=true;
+    try{
+        const[pRes,uRes]=await Promise.all([API.getPersonas(),API.getUbicaciones()]);
+        if(pRes.success)document.getElementById('id_persona').innerHTML=`<option value="">— Sin asignar —</option>`+pRes.data.map(p=>`<option value="${p.id_persona}">${p.nombre}</option>`).join('');
+        if(uRes.success)document.getElementById('id_ubicacion').innerHTML=`<option value="">— Seleccionar —</option>`+uRes.data.map(u=>`<option value="${u.id_ubicacion}">${u.Nombre_ubicacion||u.nombre}</option>`).join('');
+    }catch(e){}
+    if(mode==='edit'&&id){
+        const d=allData.find(c=>c.id_telefono_ip===id);
+        if(d){
+            TEXT_FIELDS.forEach(f=>{const el=document.getElementById(f);if(el&&d[f]!=null)el.value=d[f];});
+            BOOL_FIELDS.forEach(f=>{const el=document.getElementById(f);if(el)el.checked=!!d[f];});
+        }
+    }
+    document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');currentId=null;}
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+async function saveItem(){
+    const g=id=>document.getElementById(id)?.value||null;
+    const data={...Object.fromEntries(TEXT_FIELDS.map(f=>[f,g(f)])),...Object.fromEntries(BOOL_FIELDS.map(f=>[f,document.getElementById(f)?.checked||false]))};
+    const btn=document.getElementById('saveBtn');
+    btn.disabled=true;btn.innerHTML='<span class="loader"></span> Guardando...';
+    try{
+        if(currentId){await API.update(`/telefonos-ip/${currentId}`,data);showSuccess('Teléfono IP actualizado.');}
+        else{await API.create('/telefonos-ip',data);showSuccess('Teléfono IP registrado.');}
+        closeModal();loadData();
+    }catch(err){showError('Error: '+err.message);}
+    finally{btn.disabled=false;btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Guardar';}
+}
+function editItem(id){openModal('edit',id);}
+async function deleteItem(id){
+    if(!confirm('¿Confirmas dar de baja este teléfono IP?'))return;
+    try{await API.delete(`/telefonos-ip/${id}`);showSuccess('Dado de baja.');loadData();}
+    catch(err){showError('Error: '+err.message);}
+}
+loadComponents('telefono_ip');loadData();
+</script>
+</body>
+</html>

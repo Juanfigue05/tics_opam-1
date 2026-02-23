@@ -1,0 +1,21 @@
+<footer class="app-footer" id="mainFooter">
+    <div class="footer-left">
+        <span>✈ TICS Aeropuerto</span>
+        <span class="footer-sep">|</span>
+        <span>Operadora Portuaria Aeropuerto Matecaña · OPAM</span>
+        <span class="footer-sep">|</span>
+        <span style="color:var(--clr-success);">● Sistema Activo</span>
+    </div>
+    <div class="footer-right">
+        <span class="footer-clock" id="footerClock"></span>
+        <span class="footer-sep">|</span>
+        <span>v3.1</span>
+    </div>
+</footer>
+<script>
+(function tick(){
+    const el=document.getElementById('footerClock');
+    if(el) el.textContent=new Date().toLocaleString('es-CO',{dateStyle:'short',timeStyle:'medium'});
+    setTimeout(tick,1000);
+})();
+</script>
